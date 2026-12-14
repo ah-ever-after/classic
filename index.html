@@ -418,6 +418,7 @@ document.body.style.overflow = 'hidden';
 let opened = false;
 openBtn.addEventListener('click', () => {
   if (opened) return; opened = true;
+  try { setMusic(true); } catch (e) {}
   gate.classList.add('open');
   setTimeout(() => toss(innerWidth / 2, innerHeight * .45, 90, false), reduce ? 0 : 1300);
   setTimeout(() => { gate.classList.add('gone'); document.body.style.overflow = ''; $('#opening').classList.add('lit'); revealIn($('#opening')); }, reduce ? 0 : 2700);
@@ -471,16 +472,17 @@ function fade(to, done){
   if (!canFade) { done && done(); return; }
   fadeT = setInterval(() => { const v = song.volume + (to > song.volume ? .05 : -.05); song.volume = Math.max(0, Math.min(1, v)); if (Math.abs(song.volume - to) < .06) { song.volume = to; clearInterval(fadeT); done && done(); } }, 60);
 }
-mb.addEventListener('click', () => {
-  const on = mb.getAttribute('aria-pressed') !== 'true';
+function setMusic(on){
   if (on) {
+    if (!song.src) song.src = tracks[tracks.length - 1];
     if (canFade) song.volume = 0;
     const pr = song.play();
     if (pr && pr.catch) pr.catch(() => { mb.setAttribute('aria-pressed', 'false'); mb.setAttribute('aria-label', 'Play music'); });
     fade(.85);
   } else fade(0, () => song.pause());
   mb.setAttribute('aria-pressed', on); mb.setAttribute('aria-label', on ? 'Pause music' : 'Play music');
-});
+}
+mb.addEventListener('click', () => setMusic(mb.getAttribute('aria-pressed') !== 'true'));
 /* stars */
 const sg = $('#stars'); let seed = 7;
 const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
